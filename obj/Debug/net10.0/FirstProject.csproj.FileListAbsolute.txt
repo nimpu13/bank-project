@@ -1,0 +1,16 @@
+C:\Users\alina\source\repos\FirstProject\bin\Debug\net10.0\FirstProject.exe
+C:\Users\alina\source\repos\FirstProject\bin\Debug\net10.0\FirstProject.deps.json
+C:\Users\alina\source\repos\FirstProject\bin\Debug\net10.0\FirstProject.runtimeconfig.json
+C:\Users\alina\source\repos\FirstProject\bin\Debug\net10.0\FirstProject.runtimeconfig.dev.json
+C:\Users\alina\source\repos\FirstProject\bin\Debug\net10.0\FirstProject.dll
+C:\Users\alina\source\repos\FirstProject\bin\Debug\net10.0\FirstProject.pdb
+C:\Users\alina\source\repos\FirstProject\obj\Debug\net10.0\FirstProject.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\alina\source\repos\FirstProject\obj\Debug\net10.0\FirstProject.AssemblyInfoInputs.cache
+C:\Users\alina\source\repos\FirstProject\obj\Debug\net10.0\FirstProject.AssemblyInfo.cs
+C:\Users\alina\source\repos\FirstProject\obj\Debug\net10.0\FirstProject.csproj.CoreCompileInputs.cache
+C:\Users\alina\source\repos\FirstProject\obj\Debug\net10.0\FirstProject.dll
+C:\Users\alina\source\repos\FirstProject\obj\Debug\net10.0\refint\FirstProject.dll
+C:\Users\alina\source\repos\FirstProject\obj\Debug\net10.0\FirstProject.pdb
+C:\Users\alina\source\repos\FirstProject\obj\Debug\net10.0\FirstProject.genruntimeconfig.cache
+C:\Users\alina\source\repos\FirstProject\obj\Debug\net10.0\ref\FirstProject.dll
+C:\Users\alina\source\repos\FirstProject\obj\Debug\net10.0\FirstPro.5031491B.Up2Date
