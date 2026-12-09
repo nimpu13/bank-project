@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../ClassLibrary/ClassLibrary.csproj" Id="7b82240c-fe92-4640-9a84-354afece9f68" />
+  <Project Path="FirstProject.csproj" />
+</Solution>
