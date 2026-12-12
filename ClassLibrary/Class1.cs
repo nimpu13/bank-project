@@ -143,7 +143,7 @@ namespace ClassLibrary
                 }
             }
             return -2;
-        } //Првоерить где используется (не трогать чтобы ничего не сломать)
+        } //Поиска индекса по ID
         public int getIndex(string firstName, string lastName)
         {
             for (int i = 0; i < allUsers.Count; i++)
@@ -163,39 +163,16 @@ namespace ClassLibrary
                 Console.WriteLine($"{account.id} | {account.firstName} | {account.lastName}");
             }
         }
-        public void storyUser(int index)//список всех трансакций пользователя
+        public Account getAccount(int index)//Получение аккаунта по индексу
         {
-            Console.WriteLine($"{allUsers[index].id} | {allUsers[index].firstName} | {allUsers[index].lastName}");
-            Console.WriteLine("--------------------------------------------------");
-
-            foreach (Transaktion transaction in allUsers[index].story)
-            {
-                if (transaction.typeTrasfer == TypeTransfer.plus || transaction.typeTrasfer == TypeTransfer.minus)
-                {
-                    Console.WriteLine("--------------------------------------------------");
-                    Console.WriteLine($"{transaction.date} | {transaction.typeTrasfer} | {transaction.lastSum} {transaction.typeMoney} | {transaction.newSum}");
-                    Console.WriteLine("--------------------------------------------------");
-                }
-                else if (transaction.typeTrasfer == TypeTransfer.perevod)
-                {
-                    Console.WriteLine("--------------------------------------------------");
-                    Console.WriteLine($"Перевод от {allUsers[transaction.firstId].firstName} {allUsers[transaction.firstId].lastName}");
-                    Console.WriteLine($"{transaction.date} | {transaction.typeTrasfer} | {transaction.firstSum} {transaction.typeMoney}| {transaction.lastSum} {transaction.typeMoney} | {transaction.newSum}");
-                    Console.WriteLine("--------------------------------------------------");
-                }
-                else
-                {
-                    Console.WriteLine("--------------------------------------------------");
-                    Console.WriteLine("Неизвестная операция");
-                    Console.WriteLine("--------------------------------------------------");
-                }
-            }
+            Account currentAccount = allUsers[index];
+            return currentAccount;
         }
         public bool login(string firstName, string lastName, string password)
         {
             foreach (Account account in allUsers)
             {
-                if(account.firstName == firstName && account.lastName == lastName && account.password == password)
+                if (account.firstName == firstName && account.lastName == lastName && account.password == password)
                 {
                     return true;
                 }
@@ -237,7 +214,7 @@ namespace ClassLibrary
             }
             return true;
         }
-        public bool transfer2(int index, string firstName, string lastName, decimal sum, TypeMoney tm)
+        public bool transaction(int index, string firstName, string lastName, decimal sum, TypeMoney tm)
         {
             int index2 = -3;
             if (sum <= 0) { return false; }
@@ -245,6 +222,8 @@ namespace ClassLibrary
             {
                 if (allUsers[i].firstName == firstName && allUsers[i].lastName == lastName)
                 {
+                    if (i == index) { return false; }
+
                     index2 = i;
                     break;
                 }

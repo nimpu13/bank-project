@@ -77,7 +77,7 @@ while (main)
                     string lastName = Console.ReadLine();
                     Console.Write("Введите пароль: ");
                     string password = Console.ReadLine();
-                    if(string.IsNullOrWhiteSpace(firstName))
+                    if (string.IsNullOrWhiteSpace(firstName))
                     {
                         Console.WriteLine("Заполните поле: имя");
                         Console.ReadKey();
@@ -99,7 +99,7 @@ while (main)
                         continue;
                     }
 
-                    if (!bank.login(firstName,lastName,password))
+                    if (!bank.login(firstName, lastName, password))
                     {
                         Console.WriteLine("Неудалось войти, пользователь не существует или не верный пароль");
                         tryLogin = true;
@@ -109,7 +109,7 @@ while (main)
                     else
                     {
                         Console.WriteLine("Авторизация успешна");
-                        currentUser = bank.getIndex(firstName,lastName);
+                        currentUser = bank.getIndex(firstName, lastName);
                         userAuth = true;
                         start = false;
                         Console.ReadKey();
@@ -145,7 +145,7 @@ while (main)
     while (userAuth)
     {
         //Интерфейс пользователя после авторизации
-        Console.WriteLine("Выберите действие:\n 1)Выйти в главное меню\n 2)Проверить баланс\n 3)Пополнить счет\n Снять наличные\n 5)Перевести деньги\n 6) Новый перевод");
+        Console.WriteLine("Выберите действие:\n 1)Выйти в главное меню\n 2)Проверить баланс\n 3)Пополнить счет\n Снять наличные\n 5)Перевести деньги");
         switch (Console.ReadKey(true).Key)
         {
             case ConsoleKey.D1:
@@ -268,12 +268,23 @@ while (main)
                 while (go3)
                 {
                     Console.Write("Введите имя получателя: ");
-                    string firstName = Console.ReadLine();
+                    string? firstName = Console.ReadLine();
                     Console.Write("Введите Фамилию получателя: ");
-                    string lastName = Console.ReadLine();
-                    if (firstName == null || firstName == "" || lastName == null || lastName == "")
+                    string? lastName = Console.ReadLine();
+                    if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
                     {
                         Console.WriteLine("Имя и фамилия получателя не могут быть пустыми");
+                        continue;
+                    }
+                    int targetIndex = bank.getIndex(firstName, lastName);
+                    if (targetIndex == -3)
+                    {
+                        Console.WriteLine("Пользователь не найден");
+                        continue;
+                    }
+                    if (currentUser == targetIndex)
+                    {
+                        Console.WriteLine("Переводить средства самому себе нельзя");
                         continue;
                     }
                     Console.WriteLine($"На вашем счету:");
@@ -306,7 +317,7 @@ while (main)
                                 continue;
                         }
                     }
-                    if (bank.transfer2(currentUser, firstName, lastName, sum, tm))
+                    if (bank.transaction(currentUser, firstName, lastName, sum, tm))
                     {
                         Console.WriteLine("Перевод выполнен успешно");
                         go3 = false;
@@ -316,8 +327,6 @@ while (main)
                         Console.WriteLine("Операция не выполнена");
                     }
                 }
-                break;
-            case ConsoleKey.D6:
                 break;
         }
         Console.Clear();
@@ -337,9 +346,35 @@ while (main)
                 Console.Clear();
                 Console.WriteLine("Введите id пользователя, чью историю операций хотите посмотреть");
                 int id = Convert.ToInt32(Console.ReadLine());//Добавить обработку ошибки (если пользователь введет не число)
+                int index;
                 if (id >= 0)
                 {
-                    bank.storyUser(bank.convertId(id));
+                    Account account = bank.getAccount(bank.convertId(id));
+
+                    Console.WriteLine($"{account.id} | {account.firstName} | {account.lastName}");
+                    Console.WriteLine("--------------------------------------------------");
+
+                    foreach (Transaktion transaction in account.story)
+                    {
+                        if (transaction.typeTrasfer == TypeTransfer.plus || transaction.typeTrasfer == TypeTransfer.minus)
+                        {
+                            Console.WriteLine("--------------------------------------------------");
+                            Console.WriteLine($"{transaction.date} | {transaction.typeTrasfer} | {transaction.lastSum} {transaction.typeMoney} | {transaction.newSum}");
+                            Console.WriteLine("--------------------------------------------------");
+                        }
+                        else if (transaction.typeTrasfer == TypeTransfer.perevod)
+                        {
+                            Console.WriteLine("--------------------------------------------------");
+                            Console.WriteLine($"{transaction.date} | {transaction.typeTrasfer} | {transaction.firstSum} {transaction.typeMoney}| {transaction.lastSum} {transaction.typeMoney} | {transaction.newSum}");
+                            Console.WriteLine("--------------------------------------------------");
+                        }
+                        else
+                        {
+                            Console.WriteLine("--------------------------------------------------");
+                            Console.WriteLine("Неизвестная операция");
+                            Console.WriteLine("--------------------------------------------------");
+                        }
+                    }
                 }
                 else
                 {
@@ -355,4 +390,30 @@ while (main)
         Console.Clear();
     }
 }
+/*
+Console.WriteLine($"{allUsers[index].id} | {allUsers[index].firstName} | {allUsers[index].lastName}");
+Console.WriteLine("--------------------------------------------------");
 
+foreach (Transaktion transaction in allUsers[index].story)
+{
+    if (transaction.typeTrasfer == TypeTransfer.plus || transaction.typeTrasfer == TypeTransfer.minus)
+    {
+        Console.WriteLine("--------------------------------------------------");
+        Console.WriteLine($"{transaction.date} | {transaction.typeTrasfer} | {transaction.lastSum} {transaction.typeMoney} | {transaction.newSum}");
+        Console.WriteLine("--------------------------------------------------");
+    }
+    else if (transaction.typeTrasfer == TypeTransfer.perevod)
+    {
+        Console.WriteLine("--------------------------------------------------");
+        Console.WriteLine($"Перевод от {allUsers[transaction.firstId].firstName} {allUsers[transaction.firstId].lastName}");
+        Console.WriteLine($"{transaction.date} | {transaction.typeTrasfer} | {transaction.firstSum} {transaction.typeMoney}| {transaction.lastSum} {transaction.typeMoney} | {transaction.newSum}");
+        Console.WriteLine("--------------------------------------------------");
+    }
+    else
+    {
+        Console.WriteLine("--------------------------------------------------");
+        Console.WriteLine("Неизвестная операция");
+        Console.WriteLine("--------------------------------------------------");
+    }
+}
+*/
