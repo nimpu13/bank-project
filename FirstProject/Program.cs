@@ -7,7 +7,6 @@
 
 using ClassLibrary;
 using ClassLibrary.Enums;
-using System.Text.Json;
 string path = "Users.json"; //файл содержащий всех пользователей
 
 Bank bank = new Bank();
@@ -20,7 +19,7 @@ while (main)
 {
     while (start)
     {
-        Console.WriteLine("Выберите действие:\n 1)Регистрация\n 2)Войти\n 3)Закрыть приложение\n 4) Test записи в файл\n 5) Test чтение из файла");
+        Console.WriteLine("Выберите действие:\n 1)Регистрация\n 2)Войти\n 3)Закрыть приложение\n 4) Создание Тестовых акканутов");
         switch (Console.ReadKey(true).Key)
         {
             case ConsoleKey.D1:
@@ -110,7 +109,10 @@ while (main)
                     {
                         Console.WriteLine("Авторизация успешна");
                         currentUser = bank.getIndex(firstName, lastName);
-                        userAuth = true;
+                        if (currentUser == 0)
+                            bankAuth = true;
+                        else
+                            userAuth = true;
                         start = false;
                         Console.ReadKey();
                     }
@@ -121,31 +123,15 @@ while (main)
                 start = false;
                 break;
             case ConsoleKey.D4:
-                using (FileStream file = new FileStream(path, FileMode.OpenOrCreate))
-                {
-                    JsonSerializer.Serialize(file, bank);
-                }
+                TestAccounts();
                 break;
-            case ConsoleKey.D5:
-                using (FileStream file = new FileStream(path, FileMode.Open))
-                {
-                    Bank testBank = JsonSerializer.Deserialize<Bank>(file);
-                    foreach (Account b in testBank.allUsers)
-                    {
-                        Console.WriteLine($"ID: {b.id}\nФамилия: {b.firstName}\nИмя: {b.lastName}\nОстаток на счету RUB: {b.allDeposit[0].money}\nОстаток на счету USD: {b.allDeposit[1].money}\nОстаток на счету EUR: {b.allDeposit[2].money}");
-                        Console.WriteLine("-------------------------");
-                    }
-                    Console.ReadLine();
-                }
-                break;
-
         }
         Console.Clear();
     }
     while (userAuth)
     {
         //Интерфейс пользователя после авторизации
-        Console.WriteLine("Выберите действие:\n 1)Выйти в главное меню\n 2)Проверить баланс\n 3)Пополнить счет\n Снять наличные\n 5)Перевести деньги");
+        Console.WriteLine("Выберите действие:\n 1)Выйти в главное меню\n 2)Проверить баланс\n 3)Пополнить счет\n 4) Снять наличные\n 5)Перевести деньги");
         switch (Console.ReadKey(true).Key)
         {
             case ConsoleKey.D1:
@@ -264,7 +250,6 @@ while (main)
                 break;
             case ConsoleKey.D5:
                 bool go3 = true;
-                TypeMoney tm3 = TypeMoney.RUB;
                 while (go3)
                 {
                     Console.Write("Введите имя получателя: ");
@@ -339,40 +324,53 @@ while (main)
         {
             case ConsoleKey.D1:
                 Console.Clear();
-                bank.infoUsers();
+
+                Console.WriteLine($"ID | Фамилия | Имя");
+                foreach (Account account in bank.GetInfoAllAccounts())
+                {
+                    Console.WriteLine($"{account.id} | {account.firstName} | {account.lastName}");
+                }
                 Console.ReadKey();
                 break;
             case ConsoleKey.D2:
                 Console.Clear();
                 Console.WriteLine("Введите id пользователя, чью историю операций хотите посмотреть");
-                int id = Convert.ToInt32(Console.ReadLine());//Добавить обработку ошибки (если пользователь введет не число)
-                int index;
-                if (id >= 0)
+                if (int.TryParse(Console.ReadLine(), out int id))
                 {
-                    Account account = bank.getAccount(bank.convertId(id));
+                    int index = bank.GetIndexFromId(id);
 
-                    Console.WriteLine($"{account.id} | {account.firstName} | {account.lastName}");
-                    Console.WriteLine("--------------------------------------------------");
-
-                    foreach (Transaktion transaction in account.story)
+                    if (index >= 0)
                     {
-                        if (transaction.typeTrasfer == TypeTransfer.plus || transaction.typeTrasfer == TypeTransfer.minus)
+                        Account account = bank.getAccount(index);
+
+                        Console.WriteLine($"{account.id} | {account.firstName} | {account.lastName}");
+
+                        foreach (Transaktion transaction in account.GetStory())
                         {
-                            Console.WriteLine("--------------------------------------------------");
-                            Console.WriteLine($"{transaction.date} | {transaction.typeTrasfer} | {transaction.lastSum} {transaction.typeMoney} | {transaction.newSum}");
-                            Console.WriteLine("--------------------------------------------------");
-                        }
-                        else if (transaction.typeTrasfer == TypeTransfer.perevod)
-                        {
-                            Console.WriteLine("--------------------------------------------------");
-                            Console.WriteLine($"{transaction.date} | {transaction.typeTrasfer} | {transaction.firstSum} {transaction.typeMoney}| {transaction.lastSum} {transaction.typeMoney} | {transaction.newSum}");
-                            Console.WriteLine("--------------------------------------------------");
-                        }
-                        else
-                        {
-                            Console.WriteLine("--------------------------------------------------");
-                            Console.WriteLine("Неизвестная операция");
-                            Console.WriteLine("--------------------------------------------------");
+                            if (transaction.typeTrasfer == TypeTransfer.plus)
+                            {
+                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
+                                Console.WriteLine($"{transaction.date} | {transaction.text} | Сумма: {transaction.lastSum} {transaction.typeMoney} | Остаток на счете: {transaction.newSum} {transaction.typeMoney}");
+                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
+                            }
+                            else if (transaction.typeTrasfer == TypeTransfer.minus)
+                            {
+                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
+                                Console.WriteLine($"{transaction.date} | {transaction.text} | Сумма: {transaction.lastSum} {transaction.typeMoney} | Остаток на счете: {transaction.newSum} {transaction.typeMoney}");
+                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
+                            }
+                            else if (transaction.typeTrasfer == TypeTransfer.perevod)
+                            {
+                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
+                                Console.WriteLine($"{transaction.date} | {transaction.text} | Сумма: {transaction.lastSum} {transaction.typeMoney} | Остаток на счете: {transaction.newSum} {transaction.typeMoney}");
+                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
+                            }
+                            else
+                            {
+                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
+                                Console.WriteLine("Неизвестная операция");
+                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
+                            }
                         }
                     }
                 }
@@ -390,30 +388,12 @@ while (main)
         Console.Clear();
     }
 }
-/*
-Console.WriteLine($"{allUsers[index].id} | {allUsers[index].firstName} | {allUsers[index].lastName}");
-Console.WriteLine("--------------------------------------------------");
-
-foreach (Transaktion transaction in allUsers[index].story)
+void TestAccounts()
 {
-    if (transaction.typeTrasfer == TypeTransfer.plus || transaction.typeTrasfer == TypeTransfer.minus)
-    {
-        Console.WriteLine("--------------------------------------------------");
-        Console.WriteLine($"{transaction.date} | {transaction.typeTrasfer} | {transaction.lastSum} {transaction.typeMoney} | {transaction.newSum}");
-        Console.WriteLine("--------------------------------------------------");
-    }
-    else if (transaction.typeTrasfer == TypeTransfer.perevod)
-    {
-        Console.WriteLine("--------------------------------------------------");
-        Console.WriteLine($"Перевод от {allUsers[transaction.firstId].firstName} {allUsers[transaction.firstId].lastName}");
-        Console.WriteLine($"{transaction.date} | {transaction.typeTrasfer} | {transaction.firstSum} {transaction.typeMoney}| {transaction.lastSum} {transaction.typeMoney} | {transaction.newSum}");
-        Console.WriteLine("--------------------------------------------------");
-    }
-    else
-    {
-        Console.WriteLine("--------------------------------------------------");
-        Console.WriteLine("Неизвестная операция");
-        Console.WriteLine("--------------------------------------------------");
-    }
+    bank.registrationAccount("Влад", "Баранович", "123");
+    bank.registrationAccount("Алина", "Королева", "123");
 }
-*/
+public interface ISaveFile
+{
+
+}

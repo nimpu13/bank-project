@@ -1,16 +1,15 @@
 ﻿using ClassLibrary.Enums;
-using System.Text.Json.Serialization;
 
 namespace ClassLibrary
 {
     public class Account
     {
-        public int id;
-        public string firstName;
-        public string lastName;
-        public string password;
-        public List<Money> allDeposit;
-        public List<Transaktion> story;
+        public int id { get; set; }
+        public string firstName { get; set; }
+        public string lastName { get; set; }
+        public string password { get; set; }
+        internal List<Money> allDeposit { get; set; }
+        internal List<Transaktion> story { get; set; }
         public Account(int id, string firstName, string lastName, string password)
         {
             this.id = id;
@@ -25,11 +24,19 @@ namespace ClassLibrary
             Money? deposit = allDeposit.FirstOrDefault(x => x.TM == tm);
             return deposit;
         }
+        public IReadOnlyList<Money> GetDeposit()
+        {
+            return allDeposit;
+        }
+        public IReadOnlyList<Transaktion> GetStory()
+        {
+            return story;
+        }
     }
     public class Money
     {
-        public decimal money;
-        public TypeMoney TM;
+        public decimal money { get; set; }
+        public TypeMoney TM { get; set; }
         public Money(decimal money, TypeMoney TM)
         {
             this.money = money;
@@ -46,7 +53,8 @@ namespace ClassLibrary
         public TypeMoney typeMoney;
         public DateTime date;
         public decimal newSum;
-        public Transaktion(TypeTransfer typeTransfer, int firstId, int secondId, decimal firstSum, decimal lastSum, TypeMoney typeMoney, decimal newSum) // Перевод средств
+        public string text;
+        public Transaktion(TypeTransfer typeTransfer, int firstId, int secondId, decimal firstSum, decimal lastSum, TypeMoney typeMoney, decimal newSum, string text) // Перевод средств
         {
             this.typeTrasfer = typeTransfer;
             this.firstId = firstId;
@@ -66,10 +74,12 @@ namespace ClassLibrary
             this.typeMoney = typeMoney;
             if (typeTransfer == TypeTransfer.plus)
             {
+                text = "Пополнение счета";
                 this.newSum = firstSum + lastSum;
             }
             else if (typeTransfer == TypeTransfer.minus)
             {
+                text = "Снятие наличных";
                 this.newSum = firstSum - lastSum;
             }
             date = DateTime.Now;
@@ -77,33 +87,16 @@ namespace ClassLibrary
     }
     public class Bank
     {
-        public int id = -1;
-        [JsonInclude]
         public List<Account> allUsers;
+        Random random = new Random();
         public Bank()
         {
             allUsers = new List<Account>();
             allUsers.Add(new Account(-1, "bank", "bank", "000"));
         }
 
-        /*Написать методы:
-         * 2) Конвертация валюты по заданному курсу (курс должен легко меняться)
-         * 4) Создание статистики по тратам всех пользователей в суммах и %
-         * 3) Просмотр транзакций по конкретному пользователю
-         * 
-         * 3. Создать внутри класса аккаунт список хранящий в себе все расходы, добавить подписи к каждой траназкции (перевод\пополнение\снятие), при переводах записывать информацию: (Кто перевел и кому, какую сумму, в какой валюте, дату и время операции)
-         * информация о переводха должна сохраняться в истории отправителя и в истории получателя.
-         * 
-         * Сделать сохранение данных не в памяти, а в файле (любой формат)
-         * 
-         * 1) Перевод средств от одного пользователя к другому +
-         * 5) Получение списка зарегестрированных пользователей +
-         * 6) Регистрация аккаунта на стороне банка +
-         */
         public bool registrationAccount(string firstName, string lastName, string password)
         {
-            Random random = new Random();
-            bool copyId = true;
             if (allUsers.Count > 0)
             {
                 foreach (Account account in allUsers)
@@ -114,7 +107,13 @@ namespace ClassLibrary
                     }
                 }
             }
-            id = random.Next(1, 1001);
+            allUsers.Add(new Account(GenerateId(), firstName, lastName, password));
+            return true;
+        } //Регистрация
+        private int GenerateId()
+        {
+            bool copyId = true;
+            int id = random.Next(1, 1000);
             while (copyId)
             {
                 copyId = false;
@@ -127,13 +126,12 @@ namespace ClassLibrary
                 }
                 if (copyId)
                 {
-                    id = random.Next(1, 1001);
+                    id = random.Next(1, 1000);
                 }
             }
-            allUsers.Add(new Account(id, firstName, lastName, password));
-            return true;
-        } //Регистрация
-        public int convertId(int id)
+            return id;
+        } //Генерация id
+        public int GetIndexFromId(int id)
         {
             for (int i = 0; i < allUsers.Count; i++)
             {
@@ -143,7 +141,7 @@ namespace ClassLibrary
                 }
             }
             return -2;
-        } //Поиска индекса по ID
+        } //Возвращает индекс по ID
         public int getIndex(string firstName, string lastName)
         {
             for (int i = 0; i < allUsers.Count; i++)
@@ -155,15 +153,11 @@ namespace ClassLibrary
             }
             return -2;
         } //Возвращает индекс пользователя после авторизации
-        public void infoUsers()
+        public IReadOnlyList<Account> GetInfoAllAccounts()
         {
-            Console.WriteLine($"ID | Фамилия | Имя");
-            foreach (Account account in allUsers)
-            {
-                Console.WriteLine($"{account.id} | {account.firstName} | {account.lastName}");
-            }
+            return allUsers;
         }
-        public Account getAccount(int index)//Получение аккаунта по индексу
+        public Account getAccount(int index)//Получение аккаунта по id
         {
             Account currentAccount = allUsers[index];
             return currentAccount;
@@ -211,8 +205,10 @@ namespace ClassLibrary
             {
                 allUsers[index].story.Add(new Transaktion(TypeTransfer.minus, index, deposit.money, sum, tm));
                 deposit.money -= sum;
+                return true;
             }
-            return true;
+            else
+                return false;
         }
         public bool transaction(int index, string firstName, string lastName, decimal sum, TypeMoney tm)
         {
@@ -238,8 +234,10 @@ namespace ClassLibrary
             {
                 if (!withdrawMoney(index, tm, sum)) { return false; }
                 depositMoney(index2, tm, sum);
+                allUsers[index].story[allUsers[index].story.Count - 1].text = $"Перевод средств на счет {allUsers[index2].firstName} {allUsers[index2].lastName}";
+                allUsers[index2].story[allUsers[index2].story.Count - 1].text = $"Перевод от {allUsers[index].firstName} {allUsers[index].lastName}";
                 return true;
             }
         }//Перевод средства со счета, на счет
-    }//Добавить в Транзакции информацию о получателе и отправителе
+    }
 }
