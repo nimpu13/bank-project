@@ -1,15 +1,16 @@
 ﻿using ClassLibrary.Enums;
+using System.Text.Json;
 
 namespace ClassLibrary
 {
     public class Account
     {
-        public int id { get; set; }
-        public string firstName { get; set; }
-        public string lastName { get; set; }
-        public string password { get; set; }
-        internal List<Money> allDeposit { get; set; }
-        internal List<Transaktion> story { get; set; }
+        public int id { get; private set; }
+        public string firstName { get; private set; }
+        public string lastName { get; private set; }
+        public string password { get; private set; }
+        public List<Money> allDeposit { get; private set; }
+        public List<Transaction> story { get; private set; }
         public Account(int id, string firstName, string lastName, string password)
         {
             this.id = id;
@@ -17,7 +18,7 @@ namespace ClassLibrary
             this.lastName = lastName;
             this.password = password;
             allDeposit = new List<Money>() { new Money(0, TypeMoney.RUB), new Money(0, TypeMoney.USD), new Money(0, TypeMoney.EUR) };
-            story = new List<Transaktion>();
+            story = new List<Transaction>();
         }
         public Money? SearchDeposit(TypeMoney tm)
         {
@@ -28,33 +29,33 @@ namespace ClassLibrary
         {
             return allDeposit;
         }
-        public IReadOnlyList<Transaktion> GetStory()
+        public IReadOnlyList<Transaction> GetStory()
         {
             return story;
         }
     }
     public class Money
     {
-        public decimal money { get; set; }
-        public TypeMoney TM { get; set; }
+        public decimal money { get; internal set; }
+        public TypeMoney TM { get; internal set; }
         public Money(decimal money, TypeMoney TM)
         {
             this.money = money;
             this.TM = TM;
         }
     }
-    public class Transaktion
+    public class Transaction
     {
-        public TypeTransfer typeTrasfer;
-        public int firstId; // id отправителя
-        public int secondId; // id получателя
-        public decimal firstSum;
-        public decimal lastSum;
-        public TypeMoney typeMoney;
-        public DateTime date;
-        public decimal newSum;
-        public string text;
-        public Transaktion(TypeTransfer typeTransfer, int firstId, int secondId, decimal firstSum, decimal lastSum, TypeMoney typeMoney, decimal newSum, string text) // Перевод средств
+        public TypeTransfer typeTrasfer {  get; set; }
+        public int firstId { get; private set; } // id отправителя
+        public int secondId { get; private set; } // id получателя
+        public decimal firstSum { get; private set; }
+        public decimal lastSum { get; private set; }
+        public TypeMoney typeMoney { get; private set; }
+        public DateTime date { get; private set; }
+        public decimal newSum { get; private set; }
+        public string text { get; internal set; }
+        public Transaction(TypeTransfer typeTransfer, int firstId, int secondId, decimal firstSum, decimal lastSum, TypeMoney typeMoney, decimal newSum, string text) // Перевод средств
         {
             this.typeTrasfer = typeTransfer;
             this.firstId = firstId;
@@ -66,7 +67,7 @@ namespace ClassLibrary
 
             // Перенести подсчет новой суммы в конструктор класса (позже)
         }
-        public Transaktion(TypeTransfer typeTransfer, int firstId, decimal firstSum, decimal lastSum, TypeMoney typeMoney) // Пополнение или снятие
+        public Transaction(TypeTransfer typeTransfer, int firstId, decimal firstSum, decimal lastSum, TypeMoney typeMoney) // Пополнение или снятие
         {
             this.typeTrasfer = typeTransfer;
             this.firstId = firstId;
@@ -84,10 +85,11 @@ namespace ClassLibrary
             }
             date = DateTime.Now;
         }
+        public Transaction() { }
     }
     public class Bank
     {
-        public List<Account> allUsers;
+        public List<Account> allUsers {  get; private set; }
         Random random = new Random();
         public Bank()
         {
@@ -187,7 +189,7 @@ namespace ClassLibrary
 
             decimal money = deposit.money;
 
-            allUsers[index].story.Add(new Transaktion(TypeTransfer.plus, index, money, sum, tm));
+            allUsers[index].story.Add(new Transaction(TypeTransfer.plus, index, money, sum, tm));
 
             deposit.money += sum;
 
@@ -203,7 +205,7 @@ namespace ClassLibrary
 
             if (deposit.money - sum >= 0)
             {
-                allUsers[index].story.Add(new Transaktion(TypeTransfer.minus, index, deposit.money, sum, tm));
+                allUsers[index].story.Add(new Transaction(TypeTransfer.minus, index, deposit.money, sum, tm));
                 deposit.money -= sum;
                 return true;
             }
@@ -239,5 +241,29 @@ namespace ClassLibrary
                 return true;
             }
         }//Перевод средства со счета, на счет
+    }
+    public interface IFileReader
+    {
+        Bank Read(string path);
+        void Save(string path, Bank bank);
+    }
+    public class Json : IFileReader
+    {
+        public Bank Read(string path)
+        {
+            if (!File.Exists(path))
+                return new Bank();
+            using (FileStream fs = new FileStream(path, FileMode.Open))
+            {
+                return JsonSerializer.Deserialize<Bank>(fs) ?? new Bank();
+            }
+        }
+        public void Save(string path, Bank bank)
+        {
+            using (FileStream fs = new FileStream(path, FileMode.Create))
+            {
+                JsonSerializer.Serialize<Bank>(fs, bank);
+            }
+        }
     }
 }

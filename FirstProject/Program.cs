@@ -7,19 +7,23 @@
 
 using ClassLibrary;
 using ClassLibrary.Enums;
+using System.Text.Json;
 string path = "Users.json"; //файл содержащий всех пользователей
 
+Json file = new Json();
 Bank bank = new Bank();
 bool main = true;
 bool start = true;
 bool bankAuth = false;
 bool userAuth = false;
 int currentUser = -2; //пользователь авторизованный в данный момент времени
+bank = file.Read(path);
+
 while (main)
 {
     while (start)
     {
-        Console.WriteLine("Выберите действие:\n 1)Регистрация\n 2)Войти\n 3)Закрыть приложение\n 4) Создание Тестовых акканутов");
+        Console.WriteLine("Выберите действие:\n 1)Регистрация\n 2)Войти\n 3)Закрыть приложение");
         switch (Console.ReadKey(true).Key)
         {
             case ConsoleKey.D1:
@@ -61,6 +65,7 @@ while (main)
                         Console.WriteLine("Регистрация успешна");
                         Console.ReadKey(true);
                         reg = false;
+                        file.Save(path, bank);
                     }
                 }
                 break;
@@ -119,11 +124,10 @@ while (main)
                 }
                 break;
             case ConsoleKey.D3:
+                file.Save(path, bank);
+                file.Save($"{DateTime.Now.ToString("dd.MM.yyyy_HH-mm-ss")} {path}", bank);//Создание резервной копии данных при закрытии приложения с подписью даты
                 main = false;
                 start = false;
-                break;
-            case ConsoleKey.D4:
-                TestAccounts();
                 break;
         }
         Console.Clear();
@@ -193,6 +197,7 @@ while (main)
                         {
                             Console.WriteLine("Пополнение успешно");
                             inputSum = false;
+                            file.Save(path, bank);
                         }
                         else
                         {
@@ -239,6 +244,7 @@ while (main)
                     {
                         go2 = false;
                         Console.WriteLine($"Операция выполнена, снятие наличных: {sum} {tm2}");
+                        file.Save(path, bank);
                         Console.ReadKey();
                     }
                     else
@@ -305,6 +311,7 @@ while (main)
                     if (bank.transaction(currentUser, firstName, lastName, sum, tm))
                     {
                         Console.WriteLine("Перевод выполнен успешно");
+                        file.Save(path, bank);
                         go3 = false;
                     }
                     else
@@ -345,7 +352,7 @@ while (main)
 
                         Console.WriteLine($"{account.id} | {account.firstName} | {account.lastName}");
 
-                        foreach (Transaktion transaction in account.GetStory())
+                        foreach (Transaction transaction in account.GetStory())
                         {
                             if (transaction.typeTrasfer == TypeTransfer.plus)
                             {
@@ -387,13 +394,4 @@ while (main)
         }
         Console.Clear();
     }
-}
-void TestAccounts()
-{
-    bank.registrationAccount("Влад", "Баранович", "123");
-    bank.registrationAccount("Алина", "Королева", "123");
-}
-public interface ISaveFile
-{
-
 }
