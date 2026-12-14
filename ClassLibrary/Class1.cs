@@ -1,16 +1,17 @@
 ﻿using ClassLibrary.Enums;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ClassLibrary
 {
     public class Account
     {
-        public int id { get; private set; }
-        public string firstName { get; private set; }
-        public string lastName { get; private set; }
-        public string password { get; private set; }
-        public List<Money> allDeposit { get; private set; }
-        public List<Transaction> story { get; private set; }
+        [JsonInclude] public int id { get; private set; }
+        [JsonInclude]  public string firstName { get; private set; }
+        [JsonInclude] public string lastName { get; private set; }
+        [JsonInclude] public string password { get; private set; }
+        [JsonInclude] public List<Money> allDeposit { get; private set; }
+        [JsonInclude] public List<Transaction> story { get; private set; }
         public Account(int id, string firstName, string lastName, string password)
         {
             this.id = id;
@@ -46,15 +47,15 @@ namespace ClassLibrary
     }
     public class Transaction
     {
-        public TypeTransfer typeTrasfer {  get; set; }
-        public int firstId { get; private set; } // id отправителя
-        public int secondId { get; private set; } // id получателя
-        public decimal firstSum { get; private set; }
-        public decimal lastSum { get; private set; }
-        public TypeMoney typeMoney { get; private set; }
-        public DateTime date { get; private set; }
-        public decimal newSum { get; private set; }
-        public string text { get; internal set; }
+        [JsonInclude] public TypeTransfer typeTrasfer { get; set; }
+        [JsonInclude] public int firstId { get; private set; } // id отправителя
+        [JsonInclude] public int secondId { get; private set; } // id получателя
+        [JsonInclude] public decimal firstSum { get; private set; }
+        [JsonInclude] public decimal lastSum { get; private set; }
+        [JsonInclude] public TypeMoney typeMoney { get; private set; }
+        [JsonInclude] public DateTime date { get; private set; }
+        [JsonInclude] public decimal newSum { get; private set; }
+        [JsonInclude] public string text { get; internal set; }
         public Transaction(TypeTransfer typeTransfer, int firstId, int secondId, decimal firstSum, decimal lastSum, TypeMoney typeMoney, decimal newSum, string text) // Перевод средств
         {
             this.typeTrasfer = typeTransfer;
@@ -89,14 +90,13 @@ namespace ClassLibrary
     }
     public class Bank
     {
-        public List<Account> allUsers {  get; private set; }
+        [JsonInclude] public List<Account> allUsers { get; private set; }
         Random random = new Random();
         public Bank()
         {
             allUsers = new List<Account>();
             allUsers.Add(new Account(-1, "bank", "bank", "000"));
         }
-
         public bool registrationAccount(string firstName, string lastName, string password)
         {
             if (allUsers.Count > 0)
@@ -157,7 +157,7 @@ namespace ClassLibrary
         } //Возвращает индекс пользователя после авторизации
         public IReadOnlyList<Account> GetInfoAllAccounts()
         {
-            return allUsers;
+            return allUsers.ToList();
         }
         public Account getAccount(int index)//Получение аккаунта по id
         {
@@ -253,6 +253,7 @@ namespace ClassLibrary
         {
             if (!File.Exists(path))
                 return new Bank();
+
             using (FileStream fs = new FileStream(path, FileMode.Open))
             {
                 return JsonSerializer.Deserialize<Bank>(fs) ?? new Bank();

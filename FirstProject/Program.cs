@@ -125,7 +125,7 @@ while (main)
                 break;
             case ConsoleKey.D3:
                 file.Save(path, bank);
-                file.Save($"{DateTime.Now.ToString("dd.MM.yyyy_HH-mm-ss")} {path}", bank);//Создание резервной копии данных при закрытии приложения с подписью даты
+                file.Save($"C:\\Users\\alina\\source\\repos\\FirstProject\\bin\\Debug\\net10.0\\ReservCopyUsers\\{DateTime.Now.ToString("dd.MM.yyyy_HH-mm-ss")} {path}", bank);//Создание резервной копии данных при закрытии приложения с подписью даты
                 main = false;
                 start = false;
                 break;
@@ -158,24 +158,7 @@ while (main)
                 while (inputTypeMoney)
                 {
                     Console.WriteLine("Выберите валюту:\n1)RUB\n2)USD\n3)EUR");
-                    switch (Console.ReadKey(true).KeyChar)
-                    {
-                        case '1':
-                            tm = TypeMoney.RUB;
-                            inputTypeMoney = false;
-                            break;
-                        case '2':
-                            tm = TypeMoney.USD;
-                            inputTypeMoney = false;
-                            break;
-                        case '3':
-                            tm = TypeMoney.EUR;
-                            inputTypeMoney = false;
-                            break;
-                        default:
-                            Console.WriteLine("Ошибка, выбора валюты");
-                            break;
-                    }
+                    GetTypeMoney();
                 }
                 while (inputSum)
                 {
@@ -212,21 +195,8 @@ while (main)
                 while (go2)
                 {
                     Console.WriteLine("выберите валюту:\n1)RUB\n2)USD\n3)EUR");
-                    TypeMoney tm2 = TypeMoney.RUB;
-                    switch (Console.ReadKey(true).KeyChar)
-                    {
-                        case '1':
-                            tm2 = TypeMoney.RUB;
-                            break;
-                        case '2':
-                            tm2 = TypeMoney.USD;
-                            break;
-                        case '3':
-                            tm2 = TypeMoney.EUR;
-                            break;
-                        default:
-                            continue;
-                    }
+                    TypeMoney tm2 = GetTypeMoney();
+
                     Console.WriteLine("введите сумму которую хотите снять с карты");
                     if (!Decimal.TryParse(Console.ReadLine(), out decimal sum))
                     {
@@ -292,21 +262,8 @@ while (main)
                     }
                     else
                     {
-                        Console.WriteLine("Выберите валюту");
-                        switch (Console.ReadKey(true).KeyChar)
-                        {
-                            case '1':
-                                tm = TypeMoney.RUB;
-                                break;
-                            case '2':
-                                tm = TypeMoney.USD;
-                                break;
-                            case '3':
-                                tm = TypeMoney.EUR;
-                                break;
-                            default:
-                                continue;
-                        }
+                        Console.WriteLine("Выберите валюту:\n1)RUB\n2)USD\n3)EUR");
+                        tm = GetTypeMoney();
                     }
                     if (bank.transaction(currentUser, firstName, lastName, sum, tm))
                     {
@@ -354,19 +311,7 @@ while (main)
 
                         foreach (Transaction transaction in account.GetStory())
                         {
-                            if (transaction.typeTrasfer == TypeTransfer.plus)
-                            {
-                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
-                                Console.WriteLine($"{transaction.date} | {transaction.text} | Сумма: {transaction.lastSum} {transaction.typeMoney} | Остаток на счете: {transaction.newSum} {transaction.typeMoney}");
-                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
-                            }
-                            else if (transaction.typeTrasfer == TypeTransfer.minus)
-                            {
-                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
-                                Console.WriteLine($"{transaction.date} | {transaction.text} | Сумма: {transaction.lastSum} {transaction.typeMoney} | Остаток на счете: {transaction.newSum} {transaction.typeMoney}");
-                                Console.WriteLine("----------------------------------------------------------------------------------------------------");
-                            }
-                            else if (transaction.typeTrasfer == TypeTransfer.perevod)
+                            if (transaction.typeTrasfer == TypeTransfer.plus || transaction.typeTrasfer == TypeTransfer.minus || transaction.typeTrasfer == TypeTransfer.perevod)
                             {
                                 Console.WriteLine("----------------------------------------------------------------------------------------------------");
                                 Console.WriteLine($"{transaction.date} | {transaction.text} | Сумма: {transaction.lastSum} {transaction.typeMoney} | Остаток на счете: {transaction.newSum} {transaction.typeMoney}");
@@ -375,7 +320,7 @@ while (main)
                             else
                             {
                                 Console.WriteLine("----------------------------------------------------------------------------------------------------");
-                                Console.WriteLine("Неизвестная операция");
+                                Console.WriteLine("                                        Неизвестная операция                                        ");
                                 Console.WriteLine("----------------------------------------------------------------------------------------------------");
                             }
                         }
@@ -394,4 +339,30 @@ while (main)
         }
         Console.Clear();
     }
+}
+TypeMoney GetTypeMoney()
+{
+    bool start = true;
+    TypeMoney tm = TypeMoney.RUB;
+    while (start)
+    {
+        start = false;
+        switch (Console.ReadKey(true).KeyChar)
+        {
+            case '1':
+                tm = TypeMoney.RUB;
+                break;
+            case '2':
+                tm = TypeMoney.USD;
+                break;
+            case '3':
+                tm = TypeMoney.EUR;
+                break;
+            default:
+                Console.WriteLine("Такого варианта нет — нажмите 1, 2 или 3.");
+                start = true;
+                break;
+        }
+    }
+    return tm;
 }
